@@ -37,34 +37,6 @@ dialog{background:var(--panel);border-color:var(--line)}.circle{border-color:var
 @media(max-width:790px){.hero{padding-block:56px 48px}.hero h1{font-size:clamp(59px,12.8vw,104px)}.feature-film{aspect-ratio:1.72}}
 @media(max-width:510px){.nav{height:66px}.wordmark{font-size:18px}.hero h1{max-width:8ch}.hero-bottom{align-items:end;gap:8px}.hero-work span{margin-left:3px}.hero-work{font-size:12px}.feature-film .play{width:45px;height:45px;right:13px;bottom:14px}.feature-title{left:14px;bottom:12px}}
 
-/* Full-screen opening titles */
-.opening{display:none}
-.opening,.hero h1,.hero-role{
-  font-family:var(--display);
-  font-weight:700;
-}
-@media(prefers-reduced-motion:no-preference){
-  .opening{
-    position:fixed;inset:0;z-index:10;display:grid;place-items:center;
-    background:var(--paper);color:var(--ink);pointer-events:none;
-    font-size:clamp(30px,3.1vw,68px);line-height:1;letter-spacing:-.065em;
-    animation:opening-exit 1.35s cubic-bezier(.65,0,.35,1) 2.2s both;
-  }
-  .opening > span{grid-area:1/1;text-align:center}
-  .opening-name{white-space:nowrap;animation:opening-name 1.12s both,type-name .665s steps(12,end) both}
-  @keyframes type-name{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-  .opening-role{animation:opening-role .4s 1.12s both}
-  @keyframes opening-name{from,78%{opacity:1}to{opacity:0}}
-  @keyframes opening-role{
-    from{opacity:0;transform:translateY(7px)}
-    to{opacity:1;transform:translateY(0)}
-  }
-  @keyframes opening-exit{
-    from{transform:translateY(0);visibility:visible}
-    99.9%{visibility:visible}
-    to{transform:translateY(-100%);visibility:hidden}
-  }
-}
 
 .card[data-kind=medical] .frame,.feature-film[data-kind=medical]{aspect-ratio:16/9}
 .card[data-kind=medical] img,.feature-film[data-kind=medical] img{object-position:center}
@@ -77,29 +49,98 @@ body > .nav nav,body > .nav .wordmark span{color:inherit}
 body > .nav a:hover{color:#fff}
 body > .nav .outline{border-color:#ffffff65}
 body > .nav .outline:hover{background:#ffffff26}
-.hero-tara{
-  position:relative;isolation:isolate;overflow:hidden;clip-path:inset(0);
-  display:grid;align-items:end;min-height:100svh;
-  padding:110px clamp(20px,5.8vw,90px) 32px;
-  background:#000;color:#fff;
+/* Keep the original film composition inside a frame that recedes on scroll. */
+.tara-sequence {
+  --tara-travel: 48svh;
+  --tara-pullback: .16;
+  background: #f5f4f0;
 }
-.hero-tara video{
-  position:fixed;inset:0;width:100%;height:100svh;
-  object-fit:contain;z-index:-2;pointer-events:none;
+.tara-stage {
+  height: 100vh;
+  height: 100svh;
 }
-.hero-tara::before{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,#000a,transparent 28%,transparent 53%,#000c);
+.tara-frame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #080808;
+  color: #fff;
 }
-.hero-tara .hero-work{display:inline-block;border-color:#fff}
-.hero-tara .hero-work:hover{color:#fff}
-.tara-controls{position:absolute;right:clamp(20px,5.8vw,90px);bottom:32px;display:flex;gap:8px}
-.tara-controls button{border-color:#ffffff65;background:#0006;color:#fff}
-.tara-controls button:hover{background:#000a}
-.tara-status{position:absolute;left:clamp(20px,5.8vw,90px);top:100px}
-@media(max-width:510px){
-  .hero-tara{min-height:100svh;padding-bottom:84px}
-  .tara-controls{left:20px;right:auto;bottom:22px}
+.tara-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tara-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #0008, transparent 25%, transparent 57%, #000c);
+}
+.tara-details {
+  position: absolute;
+  z-index: 1;
+  inset: auto clamp(18px, 5vw, 80px) clamp(18px, 4vw, 56px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 22px;
+}
+.tara-caption h1 {
+  margin: 0 0 8px;
+  font-size: clamp(50px, 7vw, 106px);
+  letter-spacing: -.065em;
+  line-height: .98;
+}
+.tara-caption .hero-work {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  border-color: currentColor;
+  padding-bottom: 0;
+}
+.tara-controls { display: flex; gap: 8px; }
+.tara-controls button {
+  min-height: 52px;
+  min-width: 58px;
+  color: #fff;
+  background: #111b;
+  border-color: #ffffff80;
+}
+.tara-controls button:hover { background: #111; }
+.tara-frame :focus-visible { outline-color: #fff; }
+.tara-status {
+  position: absolute;
+  z-index: 1;
+  inset: 84px auto auto 20px;
+  background: #111;
+  padding: 6px 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tara-sequence.has-scroll-reveal { padding-bottom: var(--tara-travel); }
+  .has-scroll-reveal .tara-stage { position: sticky; top: 0; }
+  .has-scroll-reveal .tara-frame { transform: scale(var(--tara-scale, 1)); }
+  .card.is-arriving:not(:focus-within) {
+    animation: project-arrival 480ms cubic-bezier(.2,.72,.26,1) both;
+    animation-delay: var(--arrival-delay, 0ms);
+  }
+  @keyframes project-arrival {
+    from { opacity: .22; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .tara-sequence { --tara-travel: 0px; --tara-pullback: .08; }
+  .tara-stage { height: 61vh; height: clamp(350px, 61svh, 540px); }
+  .has-scroll-reveal .tara-stage { position: relative; }
+  .tara-details { align-items: end; gap: 8px; }
+  .tara-controls button { padding-inline: 11px; }
+}
+@media (max-width: 640px) {
+  .card.is-arriving:not(:focus-within) { animation-delay: 0ms; }
 }
 
 
@@ -177,8 +218,6 @@ body > .nav .outline:hover{background:#ffffff26}
   bottom: 14px;
 }
 .card-button:focus-visible .preview-explore { display: inline-flex; }
-.tara-caption { position: relative; z-index: 1; justify-self: start; }
-.tara-controls, .tara-status { z-index: 1; }
 .explore-cursor {
   position: fixed;
   z-index: 20;
@@ -219,12 +258,8 @@ body.film-open{overflow:hidden}
 #player .outline:hover{background:#222}
 #player #playback-status{position:absolute;left:22px;top:90px;color:#fff;background:#111;padding:12px;z-index:2}
 
-/* Page sections scroll above the pinned featured film. */
-main > .brands ~ *, body > footer {
-  position: relative;
-  z-index: 1;
-  background: var(--paper);
-}
+/* Let the homepage galleries follow the film at their natural height. */
+body:not(.collection-page) #work > .work { min-height: 0; }
 
 /* Lift portfolio previews on hover or keyboard focus. */
 .card-button .frame {

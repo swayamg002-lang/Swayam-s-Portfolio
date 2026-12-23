@@ -73,6 +73,27 @@ for (const film of orderedFilms) {
   gallery.append(item);
 }
 
+// Stagger only cards entering the same gallery together. Unobserved cards stay readable.
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+if ("IntersectionObserver" in window) {
+  const arrivals = new IntersectionObserver(entries => {
+    const counts = new Map();
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const project = entry.target;
+      arrivals.unobserve(project);
+      if (reducedMotion.matches || project.contains(document.activeElement)) continue;
+      const gallery = project.parentElement;
+      const count = counts.get(gallery) || 0;
+      counts.set(gallery, count + 1);
+      project.style.setProperty("--arrival-delay", Math.min(count, 2) * 70 + "ms");
+      project.classList.add("is-arriving");
+      project.addEventListener("animationend", () => project.classList.remove("is-arriving"), { once: true });
+    }
+  }, { threshold: .08 });
+  document.querySelectorAll(".gallery .card").forEach(project => arrivals.observe(project));
+}
+
 function showFilm(film) {
   activeFilm = film;
   dialog.querySelector("#film-title").textContent = film.title;
@@ -159,23 +180,67 @@ if (featuredVideo) {
   const featuredPlay = document.querySelector("#tara-play");
   const featuredSound = document.querySelector("#tara-sound");
   const featuredStatus = document.querySelector("#tara-status");
-  const opening = document.querySelector(".opening");
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const sequence = featuredVideo.closest(".tara-sequence");
+  const stage = sequence.querySelector(".tara-stage");
+  let sequenceTop = 0;
+  let travel = 0;
+  let pullback = 0;
+  let frameRequest = 0;
+  let lastScale = "";
+  let userPaused = false;
+  let inView = true;
+
+  function paintReveal() {
+    frameRequest = 0;
+    const progress = Math.min(1, Math.max(0, (window.scrollY - sequenceTop) / travel));
+    const eased = progress * progress * (3 - 2 * progress);
+    const scale = (1 - pullback * eased).toFixed(4);
+    if (scale !== lastScale) {
+      stage.style.setProperty("--tara-scale", scale);
+      lastScale = scale;
+    }
+  }
+  function requestReveal() {
+    if (!frameRequest && travel > 0) frameRequest = requestAnimationFrame(paintReveal);
+  }
+  function measureReveal() {
+    cancelAnimationFrame(frameRequest);
+    frameRequest = 0;
+    sequence.classList.toggle("has-scroll-reveal", !reducedMotion.matches);
+    sequenceTop = sequence.getBoundingClientRect().top + window.scrollY;
+    // On portrait phones the frame recedes during normal scrolling, with no pinned runway.
+    const pinnedDistance = sequence.offsetHeight - stage.offsetHeight;
+    travel = reducedMotion.matches ? 0 : pinnedDistance || stage.offsetHeight * .4;
+    pullback = Number(getComputedStyle(sequence).getPropertyValue("--tara-pullback"));
+    if (travel > 0) paintReveal();
+  }
+  measureReveal();
+  window.addEventListener("scroll", requestReveal, { passive: true });
+  window.addEventListener("resize", measureReveal);
+  window.addEventListener("pageshow", measureReveal);
 
   function playFeatured() {
     featuredVideo.play().catch(() => {});
+  }
+  function syncPlayback() {
+    if (!inView || document.hidden || dialog.open) featuredVideo.pause();
+    else if (!userPaused && !reducedMotion.matches && !navigator.connection?.saveData) playFeatured();
   }
   function syncFeaturedControls() {
     featuredPlay.textContent = featuredVideo.paused ? "Play film" : "Pause film";
     featuredSound.textContent = featuredVideo.muted ? "Unmute" : "Mute";
   }
   featuredPlay.addEventListener("click", () => {
-    if (featuredVideo.paused) playFeatured();
+    userPaused = !featuredVideo.paused;
+    if (!userPaused) playFeatured();
     else featuredVideo.pause();
   });
   featuredSound.addEventListener("click", () => {
     featuredVideo.muted = !featuredVideo.muted;
-    if (!featuredVideo.muted && featuredVideo.paused) playFeatured();
+    if (!featuredVideo.muted && featuredVideo.paused) {
+      userPaused = false;
+      playFeatured();
+    }
   });
   for (const event of ["play", "pause", "volumechange"]) {
     featuredVideo.addEventListener(event, syncFeaturedControls);
@@ -184,13 +249,22 @@ if (featuredVideo) {
     featuredStatus.textContent = "The featured film could not load.";
     featuredStatus.hidden = false;
   });
-  if (!reducedMotion.matches && getComputedStyle(opening).visibility === "hidden") playFeatured();
-  opening.addEventListener("animationstart", event => {
-    if (event.target === opening && event.animationName === "opening-exit" && !reducedMotion.matches) playFeatured();
+  if ("IntersectionObserver" in window) {
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncPlayback();
+    });
+    visibility.observe(stage);
+  } else {
+    syncPlayback();
+  }
+  reducedMotion.addEventListener("change", () => {
+    measureReveal();
+    if (reducedMotion.matches) featuredVideo.pause();
+    else syncPlayback();
   });
-  opening.addEventListener("animationend", event => {
-    if (event.target === opening && !reducedMotion.matches) playFeatured();
-  });
+  document.addEventListener("visibilitychange", syncPlayback);
+  dialog.addEventListener("close", syncPlayback);
   dialog.addEventListener("play", event => {
     if (event.target === video) featuredVideo.pause();
   }, true);

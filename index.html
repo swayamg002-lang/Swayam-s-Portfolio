@@ -5,29 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Swayam Gupta is a 3D Designer creating medical animations and creative product films.">
 <title>Swayam Gupta — 3D Designer</title>
-<link rel="stylesheet" href="style.css">
-<script src="portfolio.js" defer></script>
+<link rel="stylesheet" href="style.css?v=tara-reveal">
+<script src="portfolio.js?v=tara-reveal" defer></script>
 </head>
 <body id="top">
-<div class="opening" aria-hidden="true">
-  <span class="opening-name">Swayam Gupta</span>
-  <span class="opening-role">3D Designer</span>
-</div>
 <header class="nav wrap"><a class="wordmark" href="#top">Swayam Gupta<span aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="#work">Work</a><a href="#services">Services</a></nav><a class="pill outline" href="#contact">Start a project <span aria-hidden="true">↗</span></a></header>
 <main>
-<section class="hero hero-tara" aria-label="Featured film">
-  <video id="tara-film" muted playsinline loop preload="metadata" aria-label="Tara, featured film">
-    <source src="media/tara.mp4" type="video/mp4">
-  </video>
-  <div class="tara-caption">
-    <a class="hero-work" href="#work">Explore work <span aria-hidden="true">↘</span></a>
+<section class="tara-sequence" aria-labelledby="tara-title">
+  <div class="tara-stage">
+    <div class="tara-frame">
+      <video id="tara-film" muted playsinline loop preload="none" poster="media/tara-poster.jpg" aria-label="Tara, featured film">
+        <source src="media/tara.mp4" type="video/mp4">
+      </video>
+      <div class="tara-details">
+        <div class="tara-caption">
+          <h1 id="tara-title">Tara</h1>
+          <a class="hero-work" href="#work">Explore work <span aria-hidden="true">↘</span></a>
+        </div>
+        <div class="tara-controls" role="group" aria-label="Featured film controls">
+          <button class="pill" id="tara-play" type="button">Play film</button>
+          <button class="pill" id="tara-sound" type="button">Unmute</button>
+        </div>
+      </div>
+      <p class="tara-status" id="tara-status" role="status" hidden></p>
+    </div>
   </div>
-  <div class="tara-controls" role="group" aria-label="Featured film controls">
-    <button class="pill" id="tara-play" type="button">Play film</button>
-    <button class="pill" id="tara-sound" type="button">Unmute</button>
-  </div>
-  <p class="tara-status" id="tara-status" role="status" hidden></p>
 </section>
+<div id="work">
+  <section class="work wrap" id="product-films" aria-labelledby="product-title">
+    <div class="section-head"><h2 id="product-title">Product Films<span>.</span></h2></div>
+    <div class="gallery" id="product-gallery" data-gallery="product"></div>
+    <a class="gallery-toggle pill outline" href="product-films.html">View all 6 product films &rarr;</a>
+  </section>
+  <section class="work wrap" id="medical-animation" aria-labelledby="medical-title">
+    <div class="section-head"><h2 id="medical-title">Medical Animation<span>.</span></h2></div>
+    <div class="gallery" id="medical-gallery" data-gallery="medical"></div>
+    <a class="gallery-toggle pill outline" href="medical-animation.html">View all 8 medical animations &rarr;</a>
+  </section>
+</div>
 <section class="brands" aria-label="Brands I’ve worked with">
   <div class="brands-viewport" id="brand-loop">
     <div class="brands-track">
@@ -54,18 +69,6 @@
     </div>
   </div>
 </section>
-<div id="work">
-  <section class="work wrap" id="product-films" aria-labelledby="product-title">
-    <div class="section-head"><h2 id="product-title">Product Films<span>.</span></h2></div>
-    <div class="gallery" id="product-gallery" data-gallery="product"></div>
-    <a class="gallery-toggle pill outline" href="product-films.html">View all 6 product films &rarr;</a>
-  </section>
-  <section class="work wrap" id="medical-animation" aria-labelledby="medical-title">
-    <div class="section-head"><h2 id="medical-title">Medical Animation<span>.</span></h2></div>
-    <div class="gallery" id="medical-gallery" data-gallery="medical"></div>
-    <a class="gallery-toggle pill outline" href="medical-animation.html">View all 8 medical animations &rarr;</a>
-  </section>
-</div>
 <section class="services" id="services" aria-labelledby="service-title"><div class="wrap section-inner">
   <p class="kicker"><i></i> SERVICES</p><h2 id="service-title">What I make<span>.</span></h2>
   <div class="service-grid">
