@@ -25,7 +25,11 @@ medicalFilms.sort((a, b) => {
 const orderedFilms = [...films.filter(film => film.kind === "product"), ...medicalFilms];
 const filmById = new Map(films.map(film => [film.id, film]));
 const label = film => film.kind === "medical" ? "3D Medical Animation" : "3D Product Film";
-const poster = film => film.hasPoster === false ? "" : "media/" + film.id + (film.kind === "medical" ? ".png" : ".jpg");
+function poster(film) {
+  if (film.id === "tara-draft-4") return "media/Bifrost.png";
+  if (film.hasPoster === false) return "media/" + film.id + ".jpg";
+  return "media/" + film.id + (film.kind === "medical" ? ".png" : ".jpg");
+}
 const card = document.querySelector("#card");
 const dialog = document.querySelector("#player");
 const video = dialog.querySelector("video");
@@ -51,7 +55,8 @@ let activeFilm;
 
 for (const film of orderedFilms) {
   const gallery = document.querySelector('[data-gallery="' + film.kind + '"]');
-  if (!gallery || (film.additional && !gallery.hasAttribute("data-show-all"))) continue;
+  if (!gallery) continue;
+  if (gallery.dataset.picks && !gallery.dataset.picks.split(" ").includes(film.id)) continue;
   const item = card.content.cloneNode(true);
   const project = item.querySelector(".card");
   project.dataset.kind = film.kind;
@@ -91,7 +96,7 @@ if ("IntersectionObserver" in window) {
       project.addEventListener("animationend", () => project.classList.remove("is-arriving"), { once: true });
     }
   }, { threshold: .08 });
-  document.querySelectorAll(".gallery .card").forEach(project => arrivals.observe(project));
+  document.querySelectorAll(".gallery .card, .statement span, .about > div:last-child, .service-grid article").forEach(project => arrivals.observe(project));
 }
 
 function showFilm(film) {
@@ -101,7 +106,7 @@ function showFilm(film) {
   dialog.querySelector("#film-description").textContent = film.description || "";
   video.pause();
   status.hidden = true;
-  const isYouTube = Boolean(film.youtubeId);
+  const isYouTube = film.id !== "tara-draft-4";
   video.hidden = isYouTube;
   youtubePlayer.hidden = !isYouTube;
   youtubeLink.hidden = !isYouTube;
@@ -117,18 +122,13 @@ function showFilm(film) {
     const thumbnail = poster(film);
     if (thumbnail) video.poster = thumbnail;
     else video.removeAttribute("poster");
-    video.src = "media/" + film.id + ".mp4";
+    video.src = "media/tara.mp4";
   }
   previous.disabled = playerFilms.length < 2;
   next.disabled = playerFilms.length < 2;
   if (!dialog.open) dialog.showModal();
   featuredVideo?.pause();
   document.body.classList.add("film-open");
-  if (!document.fullscreenElement && dialog.requestFullscreen) {
-    dialog.requestFullscreen().catch(() => {});
-  } else if (!isYouTube && !dialog.requestFullscreen && video.webkitEnterFullscreen) {
-    try { video.webkitEnterFullscreen(); } catch {}
-  }
   if (isYouTube) return;
   video.play().catch(() => {
     if (activeFilm !== film || !dialog.open) return;
@@ -142,6 +142,10 @@ document.addEventListener("click", event => {
   if (!button) return;
   const film = filmById.get(button.dataset.open);
   playerFilms = Array.from(button.closest(".gallery").querySelectorAll("[data-open]"), card => filmById.get(card.dataset.open));
+  if (location.protocol === "file:" && film.id !== "tara-draft-4") {
+    window.open("https://youtu.be/" + film.youtubeId, "_blank", "noopener");
+    return;
+  }
   showFilm(film);
 });
 
@@ -175,125 +179,159 @@ document.querySelectorAll("[data-brief]").forEach(button => button.addEventListe
   document.querySelector("#contact").scrollIntoView();
   form.elements.name.focus({ preventScroll: true });
 }));
+
 const featuredVideo = document.querySelector("#tara-film");
+const finePointer = matchMedia("(hover:hover) and (pointer:fine)");
 if (featuredVideo) {
-  const featuredPlay = document.querySelector("#tara-play");
-  const featuredSound = document.querySelector("#tara-sound");
-  const featuredStatus = document.querySelector("#tara-status");
-  const sequence = featuredVideo.closest(".tara-sequence");
-  const stage = sequence.querySelector(".tara-stage");
-  let sequenceTop = 0;
-  let travel = 0;
-  let pullback = 0;
-  let frameRequest = 0;
-  let lastScale = "";
-  let userPaused = false;
-  let inView = true;
+  const pause = document.querySelector("#pause");
+  const sound = document.querySelector("#sound");
+  const opening = document.querySelector(".opening");
+  let introDone = reducedMotion.matches || Boolean(location.hash);
+  if (introDone) opening.hidden = true;
+  const stage = document.querySelector(".stage");
+  const sequence = document.querySelector(".sequence");
+  const reel = document.querySelector(".reel");
+  const strip = reel.querySelector(".gallery");
+  const portrait = document.querySelector(".portrait");
+  const wide = matchMedia("(min-width: 860px) and (min-height: 540px)");
+  let wantsPlay = !reducedMotion.matches && !navigator.connection?.saveData;
+  let visible = false;
+  let frame = 0;
+  let distance = 0;
+  let runway = 0;
+  let start = 0;
+  let portraitTop = 0;
+  let travel = 1;
+  let viewportHeight = 0;
+  let portraitHeight = 0;
 
-  function paintReveal() {
-    frameRequest = 0;
-    const progress = Math.min(1, Math.max(0, (window.scrollY - sequenceTop) / travel));
-    const eased = progress * progress * (3 - 2 * progress);
-    const scale = (1 - pullback * eased).toFixed(4);
-    if (scale !== lastScale) {
-      stage.style.setProperty("--tara-scale", scale);
-      lastScale = scale;
-    }
+  function updatePlayback() {
+    if (introDone && visible && wantsPlay && !dialog.open && !document.hidden) {
+      featuredVideo.play().catch(() => {});
+    } else featuredVideo.pause();
   }
-  function requestReveal() {
-    if (!frameRequest && travel > 0) frameRequest = requestAnimationFrame(paintReveal);
+  function updateButton() {
+    const playing = !featuredVideo.paused;
+    pause.classList.toggle("playing", playing);
+    pause.setAttribute("aria-label", playing ? "Pause Tara" : featuredVideo.ended ? "Replay Tara" : "Play Tara");
   }
-  function measureReveal() {
-    cancelAnimationFrame(frameRequest);
-    frameRequest = 0;
-    sequence.classList.toggle("has-scroll-reveal", !reducedMotion.matches);
-    sequenceTop = sequence.getBoundingClientRect().top + window.scrollY;
-    // On portrait phones the frame recedes during normal scrolling, with no pinned runway.
-    const pinnedDistance = sequence.offsetHeight - stage.offsetHeight;
-    travel = reducedMotion.matches ? 0 : pinnedDistance || stage.offsetHeight * .4;
-    pullback = Number(getComputedStyle(sequence).getPropertyValue("--tara-pullback"));
-    if (travel > 0) paintReveal();
+  function finishIntro() {
+    if (introDone) return;
+    introDone = true;
+    opening.hidden = true;
+    updatePlayback();
   }
-  measureReveal();
-  window.addEventListener("scroll", requestReveal, { passive: true });
-  window.addEventListener("resize", measureReveal);
-  window.addEventListener("pageshow", measureReveal);
-
-  function playFeatured() {
-    featuredVideo.play().catch(() => {});
-  }
-  function syncPlayback() {
-    if (!inView || document.hidden || dialog.open) featuredVideo.pause();
-    else if (!userPaused && !reducedMotion.matches && !navigator.connection?.saveData) playFeatured();
-  }
-  function syncFeaturedControls() {
-    featuredPlay.textContent = featuredVideo.paused ? "Play film" : "Pause film";
-    featuredSound.textContent = featuredVideo.muted ? "Unmute" : "Mute";
-  }
-  featuredPlay.addEventListener("click", () => {
-    userPaused = !featuredVideo.paused;
-    if (!userPaused) playFeatured();
-    else featuredVideo.pause();
+  opening.addEventListener("animationend", event => {
+    if (event.target === opening) finishIntro();
   });
-  featuredSound.addEventListener("click", () => {
+  window.addEventListener("scroll", finishIntro, {once:true, passive:true});
+  document.addEventListener("keydown", finishIntro, {once:true});
+  opening.addEventListener("click", finishIntro);
+  featuredVideo.addEventListener("ended", () => {
+    wantsPlay = false;
+    updateButton();
+  });
+  sound.addEventListener("click", () => {
     featuredVideo.muted = !featuredVideo.muted;
-    if (!featuredVideo.muted && featuredVideo.paused) {
-      userPaused = false;
-      playFeatured();
+    sound.textContent = featuredVideo.muted ? "Unmute" : "Mute";
+    if (!featuredVideo.muted) {
+      wantsPlay = true;
+      updatePlayback();
     }
   });
-  for (const event of ["play", "pause", "volumechange"]) {
-    featuredVideo.addEventListener(event, syncFeaturedControls);
-  }
-  featuredVideo.querySelector("source").addEventListener("error", () => {
-    featuredStatus.textContent = "The featured film could not load.";
-    featuredStatus.hidden = false;
+  pause.addEventListener("click", () => {
+    wantsPlay = featuredVideo.paused;
+    updatePlayback();
+  });
+  featuredVideo.addEventListener("play", updateButton);
+  featuredVideo.addEventListener("pause", updateButton);
+  document.addEventListener("visibilitychange", updatePlayback);
+  dialog.addEventListener("close", updatePlayback);
+  document.querySelector("#watch").addEventListener("click", () => {
+    const tara = filmById.get("tara-draft-4");
+    playerFilms = [tara];
+    showFilm(tara);
   });
   if ("IntersectionObserver" in window) {
-    const visibility = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      syncPlayback();
-    });
-    visibility.observe(stage);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updatePlayback();
+    }).observe(stage);
   } else {
-    syncPlayback();
+    visible = true;
+    updatePlayback();
   }
-  reducedMotion.addEventListener("change", () => {
-    measureReveal();
-    if (reducedMotion.matches) featuredVideo.pause();
-    else syncPlayback();
-  });
-  document.addEventListener("visibilitychange", syncPlayback);
-  dialog.addEventListener("close", syncPlayback);
-  dialog.addEventListener("play", event => {
-    if (event.target === video) featuredVideo.pause();
-  }, true);
-}
 
-// A single decorative cursor label shared by every film preview.
-const exploreCursor = document.createElement("span");
-exploreCursor.className = "explore-pill explore-cursor";
-exploreCursor.innerHTML = 'Explore <span>&rarr;</span>';
-exploreCursor.setAttribute("aria-hidden", "true");
-document.body.append(exploreCursor);
-const hoverPointer = matchMedia("(hover: hover) and (pointer: fine)");
-function hideExplore() { exploreCursor.classList.remove("visible"); }
+  const clamp = value => Math.min(1, Math.max(0,value));
+  function draw() {
+    frame = 0;
+    const y = window.scrollY;
+    const progress = clamp(y / travel);
+    const ease = progress * progress * (3 - 2 * progress);
+    stage.style.setProperty("--pull", ease);
+    if (distance) {
+      const fraction = clamp((y - start) / runway);
+      strip.style.transform = "translate3d(" + (-fraction * distance) + "px,0,0)";
+      reel.style.setProperty("--fraction", fraction);
+    }
+    const drift = clamp((y + viewportHeight - portraitTop) / (viewportHeight + portraitHeight));
+    portrait.style.setProperty("--drift", (6 - 12 * drift) + "%");
+  }
+  function schedule() {
+    if (!frame && !reducedMotion.matches) frame = requestAnimationFrame(draw);
+  }
+  function measure() {
+    const pinned = wide.matches && !reducedMotion.matches;
+    document.body.classList.toggle("pinned", pinned);
+    viewportHeight = window.innerHeight;
+    travel = sequence.offsetHeight - stage.offsetHeight || stage.offsetHeight * .55;
+    distance = pinned ? Math.max(0,strip.scrollWidth - strip.clientWidth) : 0;
+    runway = Math.round(distance * .8);
+    reel.style.setProperty("--runway", runway + "px");
+    if (!distance) strip.style.removeProperty("transform");
+    start = reel.getBoundingClientRect().top + window.scrollY;
+    portraitTop = portrait.getBoundingClientRect().top + window.scrollY;
+    portraitHeight = portrait.offsetHeight;
+    if (reducedMotion.matches) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      stage.style.removeProperty("--pull");
+      portrait.style.removeProperty("--drift");
+    } else schedule();
+  }
+  strip.addEventListener("focusin", event => {
+    if (!distance || !event.target.matches(":focus-visible")) return;
+    const target = Math.min(distance,event.target.closest(".card").offsetLeft);
+    window.scrollTo({top:start + target / distance * runway,behavior:"instant"});
+  });
+  window.addEventListener("scroll", schedule, {passive:true});
+  window.addEventListener("resize", measure);
+  window.addEventListener("pageshow", measure);
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) {
+      wantsPlay = false;
+      finishIntro();
+    }
+    updatePlayback();
+    measure();
+  });
+  measure();
+  document.fonts.ready.then(measure);
+  const send = document.querySelector("#brief .primary");
+  send.addEventListener("pointermove", event => {
+    if (!finePointer.matches || reducedMotion.matches) return;
+    const box = send.getBoundingClientRect();
+    const x = (event.clientX - box.left - box.width / 2) * .12;
+    const y = (event.clientY - box.top - box.height / 2) * .2;
+    send.style.transform = "translate(" + x + "px," + y + "px)";
+  });
+  send.addEventListener("pointerleave", () => send.style.removeProperty("transform"));
+}
 for (const surface of document.querySelectorAll(".card-button .frame")) {
   surface.addEventListener("pointermove", event => {
-    if (!hoverPointer.matches || event.pointerType === "touch" || dialog.open) return;
-    const halfWidth = exploreCursor.offsetWidth / 2;
-    const halfHeight = exploreCursor.offsetHeight / 2;
-    const x = Math.max(halfWidth, Math.min(event.clientX, window.innerWidth - halfWidth));
-    const y = Math.max(halfHeight, Math.min(event.clientY, window.innerHeight - halfHeight));
-    exploreCursor.style.left = x + "px";
-    exploreCursor.style.top = y + "px";
-    exploreCursor.classList.add("visible");
+    if (!finePointer.matches || reducedMotion.matches) return;
+    const box = surface.getBoundingClientRect();
+    surface.style.setProperty("--x", (event.clientX - box.left) + "px");
+    surface.style.setProperty("--y", (event.clientY - box.top) + "px");
   });
-  surface.addEventListener("pointerleave", hideExplore);
-  surface.addEventListener("pointerdown", hideExplore);
 }
-window.addEventListener("scroll", hideExplore, { passive: true });
-window.addEventListener("blur", hideExplore);
-document.addEventListener("fullscreenchange", () => {
-  hideExplore();
-});

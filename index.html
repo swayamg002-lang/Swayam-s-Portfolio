@@ -5,70 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Swayam Gupta is a 3D Designer creating medical animations and creative product films.">
 <title>Swayam Gupta — 3D Designer</title>
-<link rel="stylesheet" href="style.css?v=tara-reveal">
-<script src="portfolio.js?v=tara-reveal" defer></script>
+<link rel="stylesheet" href="style.css?v=studio3">
+<script src="portfolio.js?v=studio2" defer></script>
 </head>
 <body id="top">
-<header class="nav wrap"><a class="wordmark" href="#top">Swayam Gupta<span aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="#work">Work</a><a href="#services">Services</a></nav><a class="pill outline" href="#contact">Start a project <span aria-hidden="true">↗</span></a></header>
+<div class="opening" aria-hidden="true">
+  <span class="opening-name">Swayam Gupta</span>
+  <span class="opening-role">3D Designer</span>
+</div>
+<header class="nav wrap">
+  <a href="#top" class="wordmark"><span class="orbit" aria-hidden="true"></span>Swayam Gupta</a>
+  <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="#services">Services</a></nav>
+  <a href="#contact" class="pill">Get in touch <span>↗</span></a>
+</header>
 <main>
-<section class="tara-sequence" aria-labelledby="tara-title">
-  <div class="tara-stage">
-    <div class="tara-frame">
-      <video id="tara-film" muted playsinline loop preload="none" poster="media/tara-poster.jpg" aria-label="Tara, featured film">
-        <source src="media/tara.mp4" type="video/mp4">
-      </video>
-      <div class="tara-details">
-        <div class="tara-caption">
-          <h1 id="tara-title">Tara</h1>
-          <a class="hero-work" href="#work">Explore work <span aria-hidden="true">↘</span></a>
+  <section class="sequence" aria-labelledby="intro-title">
+    <div class="stage">
+      <div class="hero">
+        <video id="tara-film" muted playsinline preload="none" poster="media/Bifrost.png" aria-label="Tara, featured film">
+          <source src="media/tara.mp4" type="video/mp4">
+        </video>
+        <div class="intro">
+          <h1 id="intro-title">3D Motion<br><em>Designer</em><span>.</span></h1>
+          <p>Product films and medical animation</p>
+          <button id="watch" type="button" aria-haspopup="dialog"><i></i>Watch Tara <small>02:05</small></button>
         </div>
-        <div class="tara-controls" role="group" aria-label="Featured film controls">
-          <button class="pill" id="tara-play" type="button">Play film</button>
-          <button class="pill" id="tara-sound" type="button">Unmute</button>
+        <div class="hero-base">
+          <a href="#work"><b aria-hidden="true">↓</b> Scroll to explore</a>
+          <div class="playback">
+            <button id="sound" type="button">Unmute</button>
+            <button id="pause" type="button" aria-label="Play Tara"><i></i></button>
+          </div>
         </div>
       </div>
-      <p class="tara-status" id="tara-status" role="status" hidden></p>
     </div>
+  </section>
+  <div id="work">
+    <section class="statement wrap" aria-label="Design approach">
+      <p><span>I use motion to show</span> <span>how a product feels</span> <span>and how the body works.</span></p>
+    </section>
+    <section class="reel" id="product-films" aria-labelledby="products">
+      <div class="reel-inner wrap">
+        <div class="section-head">
+          <h2 id="products">Product films</h2>
+          <a href="product-films.html">View all 6 ↗</a>
+        </div>
+        <div class="gallery" data-gallery="product" data-picks="ginger vibe symfonie tara-draft-4"></div>
+        <div class="progress" aria-hidden="true"><div></div></div>
+      </div>
+    </section>
+    <section class="wrap medical" id="medical-animation" aria-labelledby="medical-title">
+      <div class="section-head">
+        <h2 id="medical-title">Medical animation</h2>
+        <a href="medical-animation.html">View all 8 ↗</a>
+      </div>
+      <div class="gallery" data-gallery="medical" data-picks="fetal anomaly laminotomy hfmd"></div>
+    </section>
   </div>
-</section>
-<div id="work">
-  <section class="work wrap" id="product-films" aria-labelledby="product-title">
-    <div class="section-head"><h2 id="product-title">Product Films<span>.</span></h2></div>
-    <div class="gallery" id="product-gallery" data-gallery="product"></div>
-    <a class="gallery-toggle pill outline" href="product-films.html">View all 6 product films &rarr;</a>
+  <section class="clients" aria-label="Brands I’ve worked with">
+    <div class="ticker"><ul><li><img hidden src="https://shop.knitmcintosh.com/cdn/shop/files/KnitPro_Logo_PNG-1.png?v=1751020423&amp;width=400" decoding="async" referrerpolicy="no-referrer" alt="KnitPro" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>KnitPro</span></li><li><img hidden src="https://tmcms-docs.uspto.gov/cases/85429422/mark/large.png" decoding="async" referrerpolicy="no-referrer" alt="Knitter’s Pride" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>Knitter’s Pride</span></li><li><img hidden src="https://shop.knitmcintosh.com/cdn/shop/articles/Lantern_Moon_Logo.png?v=1765962129" decoding="async" referrerpolicy="no-referrer" alt="Lantern Moon" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>Lantern Moon</span></li><li><img hidden src="https://www.whitevox.com/wp-content/uploads/2024/10/Bikano-logo.jpg" decoding="async" referrerpolicy="no-referrer" alt="Bikano" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>Bikano</span></li><li><img hidden src="https://bikanervala.com/cdn/shop/files/Bikanervala-Logo_560X420_0372e44d-2375-4216-9b26-790365f11dbd.jpg?v=1711090428&amp;width=560" decoding="async" referrerpolicy="no-referrer" alt="Bikanervala" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>Bikanervala</span></li><li><img hidden src="https://shop.knitmcintosh.com/cdn/shop/collections/Oxford_Company_Logo.png?v=1757452091" decoding="async" referrerpolicy="no-referrer" alt="The Oxford Company" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>The Oxford Company</span></li><li><img hidden src="https://www.kavia.ai/images/partners/tata_logo_new.png" decoding="async" referrerpolicy="no-referrer" alt="Tata Elxsi Ltd." onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>Tata Elxsi Ltd.</span></li><li><span>ERemedium</span></li></ul><ul aria-hidden="true"><li><img hidden src="https://shop.knitmcintosh.com/cdn/shop/files/KnitPro_Logo_PNG-1.png?v=1751020423&amp;width=400" decoding="async" referrerpolicy="no-referrer" alt="KnitPro" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>KnitPro</span></li><li><img hidden src="https://tmcms-docs.uspto.gov/cases/85429422/mark/large.png" decoding="async" referrerpolicy="no-referrer" alt="Knitter’s Pride" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>Knitter’s Pride</span></li><li><img hidden src="https://shop.knitmcintosh.com/cdn/shop/articles/Lantern_Moon_Logo.png?v=1765962129" decoding="async" referrerpolicy="no-referrer" alt="Lantern Moon" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>Lantern Moon</span></li><li><img hidden src="https://www.whitevox.com/wp-content/uploads/2024/10/Bikano-logo.jpg" decoding="async" referrerpolicy="no-referrer" alt="Bikano" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>Bikano</span></li><li><img hidden src="https://bikanervala.com/cdn/shop/files/Bikanervala-Logo_560X420_0372e44d-2375-4216-9b26-790365f11dbd.jpg?v=1711090428&amp;width=560" decoding="async" referrerpolicy="no-referrer" alt="Bikanervala" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>Bikanervala</span></li><li><img hidden src="https://shop.knitmcintosh.com/cdn/shop/collections/Oxford_Company_Logo.png?v=1757452091" decoding="async" referrerpolicy="no-referrer" alt="The Oxford Company" onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>The Oxford Company</span></li><li><img hidden src="https://www.kavia.ai/images/partners/tata_logo_new.png" decoding="async" referrerpolicy="no-referrer" alt="Tata Elxsi Ltd." onload="this.hidden=false;this.nextElementSibling.hidden=true"><span>Tata Elxsi Ltd.</span></li><li><span>ERemedium</span></li></ul></div>
   </section>
-  <section class="work wrap" id="medical-animation" aria-labelledby="medical-title">
-    <div class="section-head"><h2 id="medical-title">Medical Animation<span>.</span></h2></div>
-    <div class="gallery" id="medical-gallery" data-gallery="medical"></div>
-    <a class="gallery-toggle pill outline" href="medical-animation.html">View all 8 medical animations &rarr;</a>
-  </section>
-</div>
-<section class="brands" aria-label="Brands I’ve worked with">
-  <div class="brands-viewport" id="brand-loop">
-    <div class="brands-track">
-      <ul class="brands-list">
-    <li><img src="https://shop.knitmcintosh.com/cdn/shop/files/KnitPro_Logo_PNG-1.png?v=1751020423&amp;width=400" alt="" onerror="this.onerror=null;this.src='https://cdn-media.knitpro.eu/media/resources/knitpro_international_3.jpg'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>KnitPro</span></li>
-    <li><img src="https://tmcms-docs.uspto.gov/cases/85429422/mark/large.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>Knitter’s Pride</span></li>
-    <li><img src="https://shop.knitmcintosh.com/cdn/shop/articles/Lantern_Moon_Logo.png?v=1765962129" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>Lantern Moon</span></li>
-    <li><img src="https://www.whitevox.com/wp-content/uploads/2024/10/Bikano-logo.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>Bikano</span></li>
-    <li><img src="https://bikanervala.com/cdn/shop/files/Bikanervala-Logo_560X420_0372e44d-2375-4216-9b26-790365f11dbd.jpg?v=1711090428&amp;width=560" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>Bikanervala</span></li>
-    <li><img src="https://shop.knitmcintosh.com/cdn/shop/collections/Oxford_Company_Logo.png?v=1757452091" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>The Oxford Company</span></li>
-    <li><img src="https://www.kavia.ai/images/partners/tata_logo_new.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>Tata Elxsi Ltd.</span></li>
-    <li><span class="brand-wordmark" aria-hidden="true">ERemedium</span><span>ERemedium</span></li>
-  </ul>
-      <ul class="brands-list" aria-hidden="true">
-    <li><img src="https://shop.knitmcintosh.com/cdn/shop/files/KnitPro_Logo_PNG-1.png?v=1751020423&amp;width=400" alt="" onerror="this.onerror=null;this.src='https://cdn-media.knitpro.eu/media/resources/knitpro_international_3.jpg'" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>KnitPro</span></li>
-    <li><img src="https://tmcms-docs.uspto.gov/cases/85429422/mark/large.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>Knitter’s Pride</span></li>
-    <li><img src="https://shop.knitmcintosh.com/cdn/shop/articles/Lantern_Moon_Logo.png?v=1765962129" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>Lantern Moon</span></li>
-    <li><img src="https://www.whitevox.com/wp-content/uploads/2024/10/Bikano-logo.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>Bikano</span></li>
-    <li><img src="https://bikanervala.com/cdn/shop/files/Bikanervala-Logo_560X420_0372e44d-2375-4216-9b26-790365f11dbd.jpg?v=1711090428&amp;width=560" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>Bikanervala</span></li>
-    <li><img src="https://shop.knitmcintosh.com/cdn/shop/collections/Oxford_Company_Logo.png?v=1757452091" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>The Oxford Company</span></li>
-    <li><img src="https://www.kavia.ai/images/partners/tata_logo_new.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>Tata Elxsi Ltd.</span></li>
-    <li><span class="brand-wordmark" aria-hidden="true">ERemedium</span><span>ERemedium</span></li>
-  </ul>
+  <section class="about wrap" id="about">
+    <div class="portrait"><img loading="lazy" src="media/Bifrost.png" alt="Bifrost, a spectrum of light crossing a star field"></div>
+    <div><p class="kicker">About</p><h2>I’m Swayam<br><em>Gupta.</em></h2>
+      <p>I spend a lot of time deciding where to put a camera that doesn’t exist. In product CGI, I might glide it along a curve to catch the light. In medical animation, I might take it inside a joint to show how it moves.</p>
+      <p>Either way, I’m looking for the angle that makes you go, <em>“Oh, now I get it.”</em></p>
     </div>
-  </div>
-</section>
+  </section>
 <section class="services" id="services" aria-labelledby="service-title"><div class="wrap section-inner">
   <p class="kicker"><i></i> SERVICES</p><h2 id="service-title">What I make<span>.</span></h2>
   <div class="service-grid">
@@ -77,7 +80,7 @@
   </div>
 </div></section>
 <section class="contact wrap" id="contact" aria-labelledby="contact-title">
-  <div><p class="kicker"><i></i> PROJECT INQUIRIES</p><h2 id="contact-title">Let’s make<br>it move<span>.</span></h2><p class="lede">Tell me about your project and how I can reach you.</p></div>
+  <div><p class="kicker"><i></i> PROJECT INQUIRIES</p><h2 id="contact-title">Let’s make<br><em>it move.</em></h2><p class="lede">Tell me about your project and how I can reach you.</p></div>
   <form id="brief" action="https://formsubmit.co/swayamg002@gmail.com" method="post">
     <input type="hidden" name="_subject" value="New portfolio project inquiry">
     <label>Your name<input name="name" autocomplete="name" required placeholder="Name or team"></label>
@@ -88,7 +91,7 @@
   </form>
 </section>
 </main>
-<footer class="wrap"><a class="wordmark" href="#top">Swayam Gupta<span aria-hidden="true">.</span></a><a href="#top">Back to top ↑</a></footer>
+<footer class="wrap"><a class="wordmark" href="#top"><span class="orbit" aria-hidden="true"></span>Swayam Gupta</a><a href="#top">Back to top ↑</a></footer>
 <dialog id="player" aria-labelledby="film-title">
   <div class="dialog-top"><div><p class="kicker" id="film-category"></p><h2 id="film-title"></h2></div><button type="button" class="circle close" aria-label="Close film">×</button></div>
   <video controls playsinline preload="metadata" aria-labelledby="film-title"></video><p id="playback-status" role="status" hidden></p>
